@@ -1,0 +1,30 @@
+name: SimCloud CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install & Run Pytest
+        run: |
+          pip install -r backend/requirements.txt
+          cd backend && pytest -v
+
+      - name: Set up Node 22 & Build Frontend
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          cd frontend && npm ci && npm run build

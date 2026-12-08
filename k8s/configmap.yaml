@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: simcloud-config
+data:
+  REDIS_URL: "redis://simcloud-redis:6379/0"
+  S3_BUCKET: "simcloud-artifacts-prod"
+  WORKER_CONCURRENCY: "4"

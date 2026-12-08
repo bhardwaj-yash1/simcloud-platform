@@ -1,0 +1,30 @@
+{
+  "family": "simcloud-orchestrator-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/simcloudWorkerTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "simcloud-platform",
+      "image": "ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/simcloud-platform:latest",
+      "essential": true,
+      "portMappings": [{"containerPort": 8000, "protocol": "tcp"}],
+      "environment": [
+        {"name": "WORKER_CONCURRENCY", "value": "4"},
+        {"name": "S3_BUCKET", "value": "simcloud-artifacts-prod"},
+        {"name": "DYNAMODB_TABLE", "value": "simcloud-runs-table"},
+        {"name": "REDIS_URL", "value": "redis://simcloud-cache.xxxxxx.0001.aps1.cache.amazonaws.com:6379/0"},
+        {"name": "POST_RUN_LAMBDA_ARN", "value": "arn:aws:lambda:ap-south-1:ACCOUNT_ID:function:simcloud-post-run-analyzer"}
+      ],
+      "healthCheck": {
+        "command": ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')\""],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3
+      }
+    }
+  ]
+}

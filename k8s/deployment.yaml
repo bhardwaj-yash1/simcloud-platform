@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simcloud-platform
+  labels:
+    app: simcloud-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: simcloud-platform
+  template:
+    metadata:
+      labels:
+        app: simcloud-platform
+    spec:
+      containers:
+        - name: simcloud-api
+          image: bhardwajyash1/simcloud-platform:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: simcloud-config
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simcloud-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: simcloud-redis
+  template:
+    metadata:
+      labels:
+        app: simcloud-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
